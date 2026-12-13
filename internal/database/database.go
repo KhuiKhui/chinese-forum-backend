@@ -1,7 +1,6 @@
 package database
 
-type Database struct {
-}
+type Database struct{}
 
 func GetDB() (*Database, error) {
 	return &Database{}, nil

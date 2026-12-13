@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/CVWO/sample-go-app/internal/api"
-	users "github.com/CVWO/sample-go-app/internal/dataaccess"
-	"github.com/CVWO/sample-go-app/internal/database"
+	"github.com/KhuiKhui/chinese-forum-backend/internal/api"
+	users "github.com/KhuiKhui/chinese-forum-backend/internal/dataaccess"
+	"github.com/KhuiKhui/chinese-forum-backend/internal/database"
 )
 
 const (
@@ -21,7 +21,6 @@ const (
 
 func HandleList(w http.ResponseWriter, r *http.Request) (*api.Response, error) {
 	db, err := database.GetDB()
-
 	if err != nil {
 		return nil, fmt.Errorf(ErrRetrieveDatabase+": %w", ListUsers, err)
 	}

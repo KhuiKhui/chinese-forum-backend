@@ -1,4 +1,4 @@
-module github.com/CVWO/sample-go-app
+module github.com/KhuiKhui/chinese-forum-backend
 
 go 1.24
 
