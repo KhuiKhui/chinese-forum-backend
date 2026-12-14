@@ -1,3 +1,4 @@
+// Package api defines structs for Payload and Response
 package api
 
 import (
