@@ -4,6 +4,7 @@ package users
 import (
 	"github.com/KhuiKhui/chinese-forum-backend/internal/database"
 	"github.com/KhuiKhui/chinese-forum-backend/internal/models"
+	"golang.org/x/crypto/bcrypt"
 )
 
 // List lists out all the current users
@@ -47,7 +48,12 @@ func ListByUsername(db *database.Database, username string) (models.User, error)
 
 // Add creates new users
 func Add(db *database.Database, user models.User) (int64, error) {
-	result, err := db.Records.Exec("INSERT INTO users (username, password) VALUES (?, ?)", user.Username, user.Password)
+	hashed_pw, err := bcrypt.GenerateFromPassword([]byte(user.Password), bcrypt.DefaultCost)
+	if err != nil {
+		return -1, err
+	}
+
+	result, err := db.Records.Exec("INSERT INTO users (username, password) VALUES (?, ?)", user.Username, hashed_pw)
 	if err != nil {
 		return -1, err
 	}
@@ -65,6 +71,26 @@ func DeleteByID(db *database.Database, id int64) (models.User, error) {
 	var user models.User
 	_, err := db.Records.Exec("DELETE FROM users WHERE id = ?", id)
 	if err != nil {
+		return models.User{}, err
+	}
+
+	return user, nil
+}
+
+// Authenticate checks whether the entered credentials matches those on the DB
+func Authenticate(db *database.Database, username string, password string) (models.User, error) {
+	var user models.User
+
+	row := db.Records.QueryRow("SELECT * FROM users WHERE username = ?", username)
+	if err := row.Scan(&user.ID, &user.Username, &user.Password); err != nil {
+		return models.User{}, err
+	}
+
+	if err := row.Err(); err != nil {
+		return models.User{}, err
+	}
+
+	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password)); err != nil {
 		return models.User{}, err
 	}
 

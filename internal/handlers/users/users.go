@@ -121,3 +121,28 @@ func HandleDeleteByID(w http.ResponseWriter, r *http.Request, id int64) (*api.Re
 		Messages: []string{SuccessfulAddUserMessage},
 	}, nil
 }
+
+// HandleAuth handles deleting users
+func HandleAuth(w http.ResponseWriter, r *http.Request, username string, password string) (*api.Response, error) {
+	db, err := database.GetDB()
+	if err != nil {
+		return nil, fmt.Errorf(ErrRetrieveDatabase+": %w", AddUser, err)
+	}
+
+	userID, err := users.Authenticate(db, username, password)
+	if err != nil {
+		return nil, fmt.Errorf(ErrRetrieveUsers+": %w", AddUser, err)
+	}
+
+	data, err := json.Marshal(userID)
+	if err != nil {
+		return nil, fmt.Errorf(ErrEncodeView+": %w", AddUser, err)
+	}
+
+	return &api.Response{
+		Payload: api.Payload{
+			Data: data,
+		},
+		Messages: []string{SuccessfulAddUserMessage},
+	}, nil
+}

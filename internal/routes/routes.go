@@ -15,6 +15,21 @@ import (
 // GetRoutes defines the CRUD methods
 func GetRoutes() func(r chi.Router) {
 	return func(r chi.Router) {
+		r.Post("/login/auth", func(w http.ResponseWriter, req *http.Request) {
+			defer req.Body.Close()
+			var user models.User
+
+			if err := json.NewDecoder(req.Body).Decode(&user); err != nil {
+				log.Fatalln(err)
+			}
+
+			response, err := users.HandleAuth(w, req, user.Username, user.Password)
+			if err != nil {
+				log.Fatalln(err)
+			}
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(response)
+		})
 		r.Get("/users", func(w http.ResponseWriter, req *http.Request) {
 			response, err := users.HandleList(w, req)
 			if err != nil {
@@ -38,8 +53,7 @@ func GetRoutes() func(r chi.Router) {
 			defer req.Body.Close()
 			var user models.User
 
-			err := json.NewDecoder(req.Body).Decode(&user)
-			if err != nil {
+			if err := json.NewDecoder(req.Body).Decode(&user); err != nil {
 				log.Fatalln(err)
 			}
 
