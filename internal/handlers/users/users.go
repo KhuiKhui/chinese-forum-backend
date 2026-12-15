@@ -15,6 +15,8 @@ import (
 const (
 	ListUsers                  = "users.HandleList"
 	AddUser                    = "users.HandleAdd"
+	DeleteUser                 = "users.HandleDelete"
+	AuthUser                   = "users.HandleAuth"
 	SuccessfulListUsersMessage = "Successfully listed users"
 	SuccessfulAddUserMessage   = "Successfully added user"
 	ErrRetrieveDatabase        = "Failed to retrieve database in %s"
@@ -122,21 +124,21 @@ func HandleDeleteByID(w http.ResponseWriter, r *http.Request, id int64) (*api.Re
 	}, nil
 }
 
-// HandleAuth handles deleting users
+// HandleAuth handles authenticating users
 func HandleAuth(w http.ResponseWriter, r *http.Request, username string, password string) (*api.Response, error) {
 	db, err := database.GetDB()
 	if err != nil {
-		return nil, fmt.Errorf(ErrRetrieveDatabase+": %w", AddUser, err)
+		return nil, fmt.Errorf(ErrRetrieveDatabase+": %w", AuthUser, err)
 	}
 
-	userID, err := users.Authenticate(db, username, password)
+	signedRes, err := users.Authenticate(db, username, password)
 	if err != nil {
-		return nil, fmt.Errorf(ErrRetrieveUsers+": %w", AddUser, err)
+		return nil, fmt.Errorf(ErrRetrieveUsers+": %w", AuthUser, err)
 	}
 
-	data, err := json.Marshal(userID)
+	data, err := json.Marshal(signedRes)
 	if err != nil {
-		return nil, fmt.Errorf(ErrEncodeView+": %w", AddUser, err)
+		return nil, fmt.Errorf(ErrEncodeView+": %w", AuthUser, err)
 	}
 
 	return &api.Response{
