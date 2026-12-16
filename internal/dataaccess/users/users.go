@@ -7,6 +7,11 @@ import (
 	"github.com/KhuiKhui/chinese-forum-backend/pkg/security"
 )
 
+const (
+	ROLE_USER  = "USER"
+	ROLE_ADMIN = "ADMIN"
+)
+
 // List lists out all the current users
 func List(db *database.Database) ([]models.User, error) {
 	var users []models.User
@@ -18,7 +23,7 @@ func List(db *database.Database) ([]models.User, error) {
 
 	for rows.Next() {
 		var user models.User
-		if err := rows.Scan(&user.ID, &user.Username, &user.Password); err != nil {
+		if err := rows.Scan(&user.ID, &user.Username, &user.Password, &user.Role, &user.CreatedAt); err != nil {
 			return users, err
 		}
 		users = append(users, user)
@@ -35,7 +40,7 @@ func List(db *database.Database) ([]models.User, error) {
 func ListByUsername(db *database.Database, username string) (models.User, error) {
 	row := db.Records.QueryRow("SELECT * FROM users WHERE username = ?", username)
 	var user models.User
-	if err := row.Scan(&user.ID, &user.Username, &user.Password); err != nil {
+	if err := row.Scan(&user.ID, &user.Username, &user.Password, &user.Role, &user.CreatedAt); err != nil {
 		return user, err
 	}
 
@@ -82,7 +87,7 @@ func Authenticate(db *database.Database, username string, password string) (*sec
 	var user models.User
 
 	row := db.Records.QueryRow("SELECT * FROM users WHERE username = ?", username)
-	if err := row.Scan(&user.ID, &user.Username, &user.Password); err != nil {
+	if err := row.Scan(&user.ID, &user.Username, &user.Password, &user.Role, &user.CreatedAt); err != nil {
 		return nil, err
 	}
 

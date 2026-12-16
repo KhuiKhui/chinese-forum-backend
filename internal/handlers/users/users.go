@@ -7,7 +7,7 @@ import (
 	"net/http"
 
 	"github.com/KhuiKhui/chinese-forum-backend/internal/api"
-	users "github.com/KhuiKhui/chinese-forum-backend/internal/dataaccess"
+	users "github.com/KhuiKhui/chinese-forum-backend/internal/dataaccess/users"
 	"github.com/KhuiKhui/chinese-forum-backend/internal/database"
 	"github.com/KhuiKhui/chinese-forum-backend/internal/models"
 )

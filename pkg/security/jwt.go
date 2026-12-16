@@ -3,6 +3,7 @@ package security
 
 import (
 	"os"
+	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/joho/godotenv"
@@ -14,6 +15,12 @@ type SignedResponse struct {
 	SignedToken string `json:"signedToken"`
 }
 
+// CustomClaims defines a custom claims for JWT with expiry
+type CustomClaims struct {
+	Username string `json:"username"`
+	jwt.RegisteredClaims
+}
+
 // GetSignedJWT returns a signed JWT token
 func GetSignedJWT(username string) (string, error) {
 	err := godotenv.Load()
@@ -21,8 +28,13 @@ func GetSignedJWT(username string) (string, error) {
 		return "", err
 	}
 	jwtSecret := []byte(os.Getenv("JWT_SECRET"))
-	claims := jwt.MapClaims{
-		"Username": username,
+	claims := CustomClaims{
+		username,
+		jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(24 * time.Hour)),
+			IssuedAt:  jwt.NewNumericDate(time.Now()),
+			NotBefore: jwt.NewNumericDate(time.Now()),
+		},
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 
