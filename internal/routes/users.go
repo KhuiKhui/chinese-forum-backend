@@ -1,0 +1,56 @@
+// Package routes defines route groups
+package routes
+
+import (
+	"encoding/json"
+	"log"
+	"net/http"
+	"strconv"
+
+	"github.com/KhuiKhui/chinese-forum-backend/internal/handlers/users"
+	"github.com/KhuiKhui/chinese-forum-backend/internal/models"
+	"github.com/go-chi/chi/v5"
+)
+
+// UserRoutes defines the CRUD methods
+func UserRoutes() func(r chi.Router) {
+	return func(r chi.Router) {
+		r.Get("/users/{username}", func(w http.ResponseWriter, req *http.Request) {
+			username := chi.URLParam(req, "username")
+			response, err := users.HandleListByUsername(w, req, username)
+			if err != nil {
+				log.Fatalln(err)
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(response)
+		})
+		r.Post("/users/add", func(w http.ResponseWriter, req *http.Request) {
+			defer req.Body.Close()
+			var user models.User
+
+			if err := json.NewDecoder(req.Body).Decode(&user); err != nil {
+				log.Fatalln(err)
+			}
+
+			response, err := users.HandleAdd(w, req, user)
+			if err != nil {
+				log.Fatalln(err)
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(response)
+		})
+		r.Delete("/users/delete/{id}", func(w http.ResponseWriter, req *http.Request) {
+			id, err := strconv.ParseInt(chi.URLParam(req, "id"), 10, 64) // conversion from string to int64
+
+			response, err := users.HandleDeleteByID(w, req, id)
+			if err != nil {
+				log.Fatalln(err)
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(response)
+		})
+	}
+}

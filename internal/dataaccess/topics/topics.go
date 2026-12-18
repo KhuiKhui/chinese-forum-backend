@@ -17,7 +17,7 @@ func List(db *database.Database) ([]models.Topic, error) {
 
 	for rows.Next() {
 		var topic models.Topic
-		if err := rows.Scan(&topic.ID, &topic.Handle, &topic.Title, &topic.Description, &topic.CreatedAt); err != nil {
+		if err := rows.Scan(&topic.Handle, &topic.Title, &topic.Description, &topic.CreatedAt, &topic.UserID, &topic.Status); err != nil {
 			return topics, err
 		}
 		topics = append(topics, topic)
@@ -34,7 +34,7 @@ func List(db *database.Database) ([]models.Topic, error) {
 func ListByHandle(db *database.Database, handle string) (models.Topic, error) {
 	row := db.Records.QueryRow("SELECT * FROM topics WHERE handle = ?", handle)
 	var topic models.Topic
-	if err := row.Scan(&topic.ID, &topic.Handle, &topic.Title, &topic.Description, &topic.CreatedAt); err != nil {
+	if err := row.Scan(&topic.Handle, &topic.Title, &topic.Description, &topic.CreatedAt, &topic.UserID, &topic.Status); err != nil {
 		return topic, err
 	}
 
@@ -47,7 +47,7 @@ func ListByHandle(db *database.Database, handle string) (models.Topic, error) {
 
 // Add creates new topics
 func Add(db *database.Database, topic models.Topic) (int64, error) {
-	result, err := db.Records.Exec("INSERT INTO topics (handle, title, description) VALUES (?, ?)", topic.Handle, topic.Title, topic.Description)
+	result, err := db.Records.Exec("INSERT INTO topics (handle, title, description, status) VALUES (?, ?, ?, ?)", topic.Handle, topic.Title, topic.Description, topic.Status)
 	if err != nil {
 		return -1, err
 	}

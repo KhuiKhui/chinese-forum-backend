@@ -27,7 +27,11 @@ func setUpRoutes(r chi.Router) {
 		MaxAge:           300,
 	}))
 
-	r.Group(routes.GetRoutes())
+	r.Group(routes.AuthRoutes())
+
+	r.Group(routes.UserRoutes())
+
+	r.Group(routes.ContentRoutes())
 
 	r.Group(routes.AdminRoutes())
 }
