@@ -9,7 +9,7 @@ import (
 // List lists out all the current posts
 func List(db *database.Database) ([]models.Post, error) {
 	var posts []models.Post
-	rows, err := db.Records.Query("SELECT * FROM posts")
+	rows, err := db.Records.Query("SELECT id, title, body, topic_handle, user_id FROM posts")
 	if err != nil {
 		return posts, err
 	}
@@ -17,7 +17,7 @@ func List(db *database.Database) ([]models.Post, error) {
 
 	for rows.Next() {
 		var post models.Post
-		if err := rows.Scan(&post.ID, &post.Title, &post.Body, &post.TopicHandle, &post.UserID, &post.Status, &post.CreatedAt); err != nil {
+		if err := rows.Scan(&post.ID, &post.Title, &post.Body, &post.TopicHandle, &post.UserID); err != nil {
 			return posts, err
 		}
 		posts = append(posts, post)
@@ -33,7 +33,7 @@ func List(db *database.Database) ([]models.Post, error) {
 // ListByTopicHandle lists out the post based on their topic_handle
 func ListByTopicHandle(db *database.Database, handle string) ([]models.Post, error) {
 	var posts []models.Post
-	rows, err := db.Records.Query("SELECT * FROM posts WHERE topic_handle = ?", handle)
+	rows, err := db.Records.Query("SELECT id, title, body, topic_handle, user_id FROM posts WHERE topic_handle = ?", handle)
 	if err != nil {
 		return nil, err
 	}
@@ -41,7 +41,7 @@ func ListByTopicHandle(db *database.Database, handle string) ([]models.Post, err
 	for rows.Next() {
 
 		var post models.Post
-		if err := rows.Scan(&post.ID, &post.Title, &post.Body, &post.TopicHandle, &post.UserID, &post.Status, &post.CreatedAt); err != nil {
+		if err := rows.Scan(&post.ID, &post.Title, &post.Body, &post.TopicHandle, &post.UserID); err != nil {
 			return nil, err
 		}
 
@@ -57,8 +57,12 @@ func ListByTopicHandle(db *database.Database, handle string) ([]models.Post, err
 
 // Add creates new posts
 func Add(db *database.Database, post models.Post) (int64, error) {
-	result, err := db.Records.Exec("INSERT INTO posts (topic_handle, title, body, user_id, status) VALUES (?, ?, ?, ?, ?)", post.TopicHandle, post.Title, post.Body, post.UserID, post.Status)
+	result, err := db.Records.Exec("INSERT INTO posts (topic_handle, title, body, user_id) VALUES (?, ?, ?, ?)", post.TopicHandle, post.Title, post.Body, post.UserID)
 	if err != nil {
+		return -1, err
+	}
+
+	if _, err = db.Records.Exec("UPDATE topics SET post_count = post_count + 1 WHERE handle = ?", post.TopicHandle); err != nil {
 		return -1, err
 	}
 
