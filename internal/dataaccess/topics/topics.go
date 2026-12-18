@@ -9,7 +9,7 @@ import (
 // List lists out all the current topics
 func List(db *database.Database) ([]models.Topic, error) {
 	var topics []models.Topic
-	rows, err := db.Records.Query("SELECT * FROM topics")
+	rows, err := db.Records.Query("SELECT handle, title, description, post_count, status FROM topics")
 	if err != nil {
 		return topics, err
 	}
@@ -17,7 +17,7 @@ func List(db *database.Database) ([]models.Topic, error) {
 
 	for rows.Next() {
 		var topic models.Topic
-		if err := rows.Scan(&topic.Handle, &topic.Title, &topic.Description, &topic.CreatedAt, &topic.UserID, &topic.Status); err != nil {
+		if err := rows.Scan(&topic.Handle, &topic.Title, &topic.Description, &topic.PostCount, &topic.Status); err != nil {
 			return topics, err
 		}
 		topics = append(topics, topic)
@@ -32,9 +32,9 @@ func List(db *database.Database) ([]models.Topic, error) {
 
 // ListByHandle lists out the topic based on their handle
 func ListByHandle(db *database.Database, handle string) (models.Topic, error) {
-	row := db.Records.QueryRow("SELECT * FROM topics WHERE handle = ?", handle)
+	row := db.Records.QueryRow("SELECT handle, title, description, post_count, status FROM topics WHERE handle = ?", handle)
 	var topic models.Topic
-	if err := row.Scan(&topic.Handle, &topic.Title, &topic.Description, &topic.CreatedAt, &topic.UserID, &topic.Status); err != nil {
+	if err := row.Scan(&topic.Handle, &topic.Title, &topic.Description, &topic.PostCount, &topic.Status); err != nil {
 		return topic, err
 	}
 
@@ -47,7 +47,7 @@ func ListByHandle(db *database.Database, handle string) (models.Topic, error) {
 
 // Add creates new topics
 func Add(db *database.Database, topic models.Topic) (int64, error) {
-	result, err := db.Records.Exec("INSERT INTO topics (handle, title, description, status) VALUES (?, ?, ?, ?)", topic.Handle, topic.Title, topic.Description, topic.Status)
+	result, err := db.Records.Exec("INSERT INTO topics (handle, title, description) VALUES (?, ?, ?)", topic.Handle, topic.Title, topic.Description)
 	if err != nil {
 		return -1, err
 	}
