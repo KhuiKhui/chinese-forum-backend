@@ -9,7 +9,7 @@ import (
 // List lists out all the current posts
 func List(db *database.Database) ([]models.Post, error) {
 	var posts []models.Post
-	rows, err := db.Records.Query("SELECT id, title, body, topic_handle, user_id FROM posts")
+	rows, err := db.Records.Query("SELECT id, title, body, topic_handle, comment_count, user_id FROM posts")
 	if err != nil {
 		return posts, err
 	}
@@ -17,7 +17,7 @@ func List(db *database.Database) ([]models.Post, error) {
 
 	for rows.Next() {
 		var post models.Post
-		if err := rows.Scan(&post.ID, &post.Title, &post.Body, &post.TopicHandle, &post.UserID); err != nil {
+		if err := rows.Scan(&post.ID, &post.Title, &post.Body, &post.TopicHandle, &post.CommentCount, &post.UserID); err != nil {
 			return posts, err
 		}
 		posts = append(posts, post)
@@ -30,10 +30,23 @@ func List(db *database.Database) ([]models.Post, error) {
 	return posts, nil
 }
 
+// ListByPostID lists out the post based on their post_id
+func ListByPostID(db *database.Database, postID int64) (models.Post, error) {
+	var post models.Post
+
+	row := db.Records.QueryRow("SELECT id, title, body, topic_handle, comment_count, user_id FROM posts WHERE id = ?", postID)
+
+	if err := row.Scan(&post.ID, &post.Title, &post.Body, &post.TopicHandle, &post.CommentCount, &post.UserID); err != nil {
+		return post, err
+	}
+
+	return post, nil
+}
+
 // ListByTopicHandle lists out the post based on their topic_handle
 func ListByTopicHandle(db *database.Database, handle string) ([]models.Post, error) {
 	var posts []models.Post
-	rows, err := db.Records.Query("SELECT id, title, body, topic_handle, user_id FROM posts WHERE topic_handle = ?", handle)
+	rows, err := db.Records.Query("SELECT id, title, body, topic_handle, comment_count, user_id FROM posts WHERE topic_handle = ?", handle)
 	if err != nil {
 		return nil, err
 	}
@@ -41,7 +54,7 @@ func ListByTopicHandle(db *database.Database, handle string) ([]models.Post, err
 	for rows.Next() {
 
 		var post models.Post
-		if err := rows.Scan(&post.ID, &post.Title, &post.Body, &post.TopicHandle, &post.UserID); err != nil {
+		if err := rows.Scan(&post.ID, &post.Title, &post.Body, &post.TopicHandle, &post.CommentCount, &post.UserID); err != nil {
 			return nil, err
 		}
 

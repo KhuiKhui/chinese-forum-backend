@@ -3,16 +3,16 @@ package models
 
 import (
 	"fmt"
-	// "uuid"
+	"time"
 )
 
 // User defines the fields of a forum User
 type User struct {
-	ID        int64  `json:"id"`
-	Username  string `json:"username"`
-	Password  string `json:"password"`
-	Role      string `json:"role"`
-	CreatedAt string `json:"created_at"`
+	ID        int64     `json:"id"`
+	Username  string    `json:"username"`
+	Password  string    `json:"password"`
+	Role      string    `json:"role"`
+	CreatedAt time.Time `json:"created_at"`
 }
 
 // Greet says Hello with the User's username

@@ -15,7 +15,7 @@ const (
 // List lists out all the current users
 func List(db *database.Database) ([]models.User, error) {
 	var users []models.User
-	rows, err := db.Records.Query("SELECT * FROM users")
+	rows, err := db.Records.Query("SELECT id, username, password, role FROM users")
 	if err != nil {
 		return users, err
 	}
@@ -23,7 +23,7 @@ func List(db *database.Database) ([]models.User, error) {
 
 	for rows.Next() {
 		var user models.User
-		if err := rows.Scan(&user.ID, &user.Username, &user.Password, &user.Role, &user.CreatedAt); err != nil {
+		if err := rows.Scan(&user.ID, &user.Username, &user.Password, &user.Role); err != nil {
 			return users, err
 		}
 		users = append(users, user)
@@ -38,9 +38,9 @@ func List(db *database.Database) ([]models.User, error) {
 
 // ListByUsername lists out the user based on their username
 func ListByUsername(db *database.Database, username string) (models.User, error) {
-	row := db.Records.QueryRow("SELECT * FROM users WHERE username = ?", username)
+	row := db.Records.QueryRow("SELECT id, username, password, role FROM users WHERE username = ?", username)
 	var user models.User
-	if err := row.Scan(&user.ID, &user.Username, &user.Password, &user.Role, &user.CreatedAt); err != nil {
+	if err := row.Scan(&user.ID, &user.Username, &user.Password, &user.Role); err != nil {
 		return user, err
 	}
 
@@ -68,7 +68,7 @@ func Add(db *database.Database, user models.User) (*security.SignedResponse, err
 		return nil, err
 	}
 
-	return &security.SignedResponse{Username: user.Username, SignedToken: token}, nil
+	return &security.SignedResponse{ID: user.ID, Username: user.Username, SignedToken: token}, nil
 }
 
 // DeleteByID deletes a user using their ID
@@ -86,8 +86,8 @@ func DeleteByID(db *database.Database, id int64) (models.User, error) {
 func Authenticate(db *database.Database, username string, password string) (*security.SignedResponse, error) {
 	var user models.User
 
-	row := db.Records.QueryRow("SELECT * FROM users WHERE username = ?", username)
-	if err := row.Scan(&user.ID, &user.Username, &user.Password, &user.Role, &user.CreatedAt); err != nil {
+	row := db.Records.QueryRow("SELECT id, username, password, role FROM users WHERE username = ?", username)
+	if err := row.Scan(&user.ID, &user.Username, &user.Password, &user.Role); err != nil {
 		return nil, err
 	}
 
@@ -105,5 +105,5 @@ func Authenticate(db *database.Database, username string, password string) (*sec
 		return nil, err
 	}
 
-	return &security.SignedResponse{Username: username, SignedToken: token}, nil
+	return &security.SignedResponse{ID: user.ID, Username: username, SignedToken: token}, nil
 }

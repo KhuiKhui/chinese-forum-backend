@@ -2,6 +2,8 @@
 package security
 
 import (
+	"fmt"
+	"net/http"
 	"os"
 	"time"
 
@@ -11,6 +13,7 @@ import (
 
 // SignedResponse describes the signed data to return
 type SignedResponse struct {
+	ID          int64  `json:"id"`
 	Username    string `json:"username"`
 	SignedToken string `json:"signedToken"`
 }
@@ -21,13 +24,14 @@ type CustomClaims struct {
 	jwt.RegisteredClaims
 }
 
+var jwtSecret = []byte(os.Getenv("JWT_SECRET"))
+
 // GetSignedJWT returns a signed JWT token
 func GetSignedJWT(username string) (string, error) {
 	err := godotenv.Load()
 	if err != nil {
 		return "", err
 	}
-	jwtSecret := []byte(os.Getenv("JWT_SECRET"))
 	claims := CustomClaims{
 		username,
 		jwt.RegisteredClaims{
@@ -44,4 +48,25 @@ func GetSignedJWT(username string) (string, error) {
 	}
 
 	return signedToken, err
+}
+
+// VerifyJwt verifies the JWT token
+func VerifyJwt(req *http.Request) error {
+	cookie, err := req.Cookie("signedToken")
+	if err != nil {
+		return err
+	}
+
+	token, err := jwt.Parse(cookie.Value, func(t *jwt.Token) (any, error) {
+		return jwtSecret, nil
+	})
+	if err != nil {
+		return err
+	}
+
+	if !token.Valid {
+		return fmt.Errorf("Invalid token")
+	}
+
+	return nil
 }

@@ -75,20 +75,20 @@ func HandleListByUsername(w http.ResponseWriter, r *http.Request, username strin
 }
 
 // HandleAdd handles adding new users
-func HandleAdd(w http.ResponseWriter, r *http.Request, user models.User) (*api.Response, error) {
+func HandleAdd(w http.ResponseWriter, r *http.Request, user models.User) (*api.Response, string, error) {
 	db, err := database.GetDB()
 	if err != nil {
-		return nil, fmt.Errorf(ErrRetrieveDatabase+": %w", AddUser, err)
+		return nil, "", fmt.Errorf(ErrRetrieveDatabase+": %w", AddUser, err)
 	}
 
-	userID, err := users.Add(db, user)
+	response, err := users.Add(db, user)
 	if err != nil {
-		return nil, fmt.Errorf(ErrRetrieveUsers+": %w", AddUser, err)
+		return nil, "", fmt.Errorf(ErrRetrieveUsers+": %w", AddUser, err)
 	}
 
-	data, err := json.Marshal(userID)
+	data, err := json.Marshal(response)
 	if err != nil {
-		return nil, fmt.Errorf(ErrEncodeView+": %w", AddUser, err)
+		return nil, "", fmt.Errorf(ErrEncodeView+": %w", AddUser, err)
 	}
 
 	return &api.Response{
@@ -96,7 +96,7 @@ func HandleAdd(w http.ResponseWriter, r *http.Request, user models.User) (*api.R
 			Data: data,
 		},
 		Messages: []string{SuccessfulAddUserMessage},
-	}, nil
+	}, response.SignedToken, nil
 }
 
 // HandleDeleteByID handles deleting users
@@ -125,20 +125,20 @@ func HandleDeleteByID(w http.ResponseWriter, r *http.Request, id int64) (*api.Re
 }
 
 // HandleAuth handles authenticating users
-func HandleAuth(w http.ResponseWriter, r *http.Request, username string, password string) (*api.Response, error) {
+func HandleAuth(w http.ResponseWriter, r *http.Request, username string, password string) (*api.Response, string, error) {
 	db, err := database.GetDB()
 	if err != nil {
-		return nil, fmt.Errorf(ErrRetrieveDatabase+": %w", AuthUser, err)
+		return nil, "", fmt.Errorf(ErrRetrieveDatabase+": %w", AuthUser, err)
 	}
 
 	signedRes, err := users.Authenticate(db, username, password)
 	if err != nil {
-		return nil, fmt.Errorf(ErrRetrieveUsers+": %w", AuthUser, err)
+		return nil, "", fmt.Errorf(ErrRetrieveUsers+": %w", AuthUser, err)
 	}
 
 	data, err := json.Marshal(signedRes)
 	if err != nil {
-		return nil, fmt.Errorf(ErrEncodeView+": %w", AuthUser, err)
+		return nil, "", fmt.Errorf(ErrEncodeView+": %w", AuthUser, err)
 	}
 
 	return &api.Response{
@@ -146,5 +146,5 @@ func HandleAuth(w http.ResponseWriter, r *http.Request, username string, passwor
 			Data: data,
 		},
 		Messages: []string{SuccessfulAddUserMessage},
-	}, nil
+	}, signedRes.SignedToken, nil
 }

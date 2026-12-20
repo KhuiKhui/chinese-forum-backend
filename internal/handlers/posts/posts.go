@@ -49,6 +49,31 @@ func HandleList(w http.ResponseWriter, r *http.Request) (*api.Response, error) {
 	}, nil
 }
 
+// HandleListByPostID handles listing the values and errors of posts by their postID
+func HandleListByPostID(w http.ResponseWriter, r *http.Request, postID int64) (*api.Response, error) {
+	db, err := database.GetDB()
+	if err != nil {
+		return nil, fmt.Errorf(ErrRetrieveDatabase+": %w", ListPosts, err)
+	}
+
+	posts, err := posts.ListByPostID(db, postID)
+	if err != nil {
+		return nil, fmt.Errorf(ErrRetrievePosts+": %w", ListPosts, err)
+	}
+
+	data, err := json.Marshal(posts)
+	if err != nil {
+		return nil, fmt.Errorf(ErrEncodeView+": %w", ListPosts, err)
+	}
+
+	return &api.Response{
+		Payload: api.Payload{
+			Data: data,
+		},
+		Messages: []string{SuccessfulListPostsMessage},
+	}, nil
+}
+
 // HandlerListByTopicHandle handles listing the values of posts
 func HandlerListByTopicHandle(w http.ResponseWriter, r *http.Request, handle string) (*api.Response, error) {
 	db, err := database.GetDB()

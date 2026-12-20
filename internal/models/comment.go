@@ -1,17 +1,16 @@
 // Package models defines the various models/structs to be used
 package models
 
-import (
-// "uuid"
-)
+import "time"
 
 // Comment defines the fields of a Comment
 type Comment struct {
-	ID        int64  `json:"id"`
-	Title     string `json:"title"`
-	Body      string `json:"body"`
-	UserID    int64  `json:"user_id"`
-	PostID    int64  `json:"post_id"`
-	Status    string `json:"status"`
-	CreatedAt string `json:"created_at"`
+	ID            int64     `json:"id"`
+	Body          string    `json:"body"`
+	PostID        int64     `json:"post_id"`
+	UserID        int64     `json:"user_id"`
+	UpvoteCount   int64     `json:"upvote_count"`
+	DownvoteCount int64     `json:"downvote_count"`
+	Status        string    `json:"status"`
+	CreatedAt     time.Time `json:"created_at"`
 }
