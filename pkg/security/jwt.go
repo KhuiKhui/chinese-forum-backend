@@ -58,6 +58,8 @@ func VerifyJwt(req *http.Request) error {
 	}
 	jwtSecret := []byte(os.Getenv("JWT_SECRET"))
 
+	fmt.Println(req)
+
 	cookie, err := req.Cookie("signedToken")
 	if err != nil {
 		return err

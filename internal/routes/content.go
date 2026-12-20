@@ -27,17 +27,6 @@ func ContentRoutes() func(r chi.Router) {
 			w.Header().Set("Content-Type", "application/json")
 			json.NewEncoder(w).Encode(response)
 		})
-		// r.Get("/{handle}", func(w http.ResponseWriter, req *http.Request) {
-		// 	handle := chi.URLParam(req, "handle")
-		//
-		// 	response, err := topics.HandleListByHandle(w, req, handle)
-		// 	if err != nil {
-		// 		fmt.Println(err)
-		// 	}
-		//
-		// 	w.Header().Set("Content-Type", "application/json")
-		// 	json.NewEncoder(w).Encode(response)
-		// })
 
 		r.Get("/z/{handle}", func(w http.ResponseWriter, req *http.Request) {
 			handle := chi.URLParam(req, "handle")
