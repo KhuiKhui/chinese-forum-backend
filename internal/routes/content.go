@@ -21,6 +21,7 @@ func ContentRoutes() func(r chi.Router) {
 			response, err := topics.HandleList(w, req)
 			if err != nil {
 				fmt.Println(err)
+				return
 			}
 
 			w.Header().Set("Content-Type", "application/json")
@@ -44,6 +45,7 @@ func ContentRoutes() func(r chi.Router) {
 			response, err := posts.HandlerListByTopicHandle(w, req, handle)
 			if err != nil {
 				fmt.Println(err)
+				return
 			}
 
 			w.Header().Set("Content-Type", "application/json")
@@ -51,7 +53,6 @@ func ContentRoutes() func(r chi.Router) {
 		})
 
 		r.Post("/z/{handle}", func(w http.ResponseWriter, req *http.Request) {
-			fmt.Println(req)
 			err := security.VerifyJwt(req)
 			if err != nil {
 				fmt.Println(err)
@@ -80,6 +81,7 @@ func ContentRoutes() func(r chi.Router) {
 			postID, err := strconv.ParseInt(chi.URLParam(req, "post_id"), 10, 64)
 			if err != nil {
 				fmt.Println(err)
+				return
 			}
 
 			response, err := posts.HandleListByPostID(w, req, postID)
@@ -91,11 +93,13 @@ func ContentRoutes() func(r chi.Router) {
 			postID, err := strconv.ParseInt(chi.URLParam(req, "post_id"), 10, 64)
 			if err != nil {
 				fmt.Println(err)
+				return
 			}
 
 			response, err := comments.HandlerListByPostID(w, req, postID)
 			if err != nil {
 				fmt.Println(err)
+				return
 			}
 
 			w.Header().Set("Content-Type", "application/json")
@@ -105,15 +109,22 @@ func ContentRoutes() func(r chi.Router) {
 		r.Post("/z/{handle}/{post_id}/comments", func(w http.ResponseWriter, req *http.Request) {
 			defer req.Body.Close()
 
+			if err := security.VerifyJwt(req); err != nil {
+				fmt.Println(err)
+				return
+			}
+
 			var comment models.Comment
 
 			if err := json.NewDecoder(req.Body).Decode(&comment); err != nil {
 				fmt.Println(err)
+				return
 			}
 
 			response, err := comments.HandleAdd(w, req, comment)
 			if err != nil {
 				fmt.Println(err)
+				return
 			}
 
 			w.Header().Set("Content-Type", "application/json")

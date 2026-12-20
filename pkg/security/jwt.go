@@ -24,14 +24,14 @@ type CustomClaims struct {
 	jwt.RegisteredClaims
 }
 
-var jwtSecret = []byte(os.Getenv("JWT_SECRET"))
-
 // GetSignedJWT returns a signed JWT token
 func GetSignedJWT(username string) (string, error) {
 	err := godotenv.Load()
 	if err != nil {
 		return "", err
 	}
+	jwtSecret := []byte(os.Getenv("JWT_SECRET"))
+
 	claims := CustomClaims{
 		username,
 		jwt.RegisteredClaims{
@@ -52,6 +52,12 @@ func GetSignedJWT(username string) (string, error) {
 
 // VerifyJwt verifies the JWT token
 func VerifyJwt(req *http.Request) error {
+	err := godotenv.Load()
+	if err != nil {
+		return err
+	}
+	jwtSecret := []byte(os.Getenv("JWT_SECRET"))
+
 	cookie, err := req.Cookie("signedToken")
 	if err != nil {
 		return err
