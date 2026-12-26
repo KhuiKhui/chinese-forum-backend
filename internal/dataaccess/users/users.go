@@ -52,23 +52,23 @@ func ListByUsername(db *database.Database, username string) (models.User, error)
 }
 
 // Add creates new users
-func Add(db *database.Database, user models.User) (*security.SignedResponse, error) {
+func Add(db *database.Database, user models.User) (*security.SignedResponse, string, error) {
 	hashedPw, err := security.GetHashedPassword(user.Password)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 
 	_, err = db.Records.Exec("INSERT INTO users (username, password) VALUES (?, ?)", user.Username, hashedPw)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 
 	token, err := security.GetSignedJWT(user.Username)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 
-	return &security.SignedResponse{ID: user.ID, Username: user.Username, SignedToken: token}, nil
+	return &security.SignedResponse{ID: user.ID, Username: user.Username}, token, nil
 }
 
 // DeleteByID deletes a user using their ID
@@ -83,27 +83,27 @@ func DeleteByID(db *database.Database, id int64) (models.User, error) {
 }
 
 // Authenticate checks whether the entered credentials matches those on the DB
-func Authenticate(db *database.Database, username string, password string) (*security.SignedResponse, error) {
+func Authenticate(db *database.Database, username string, password string) (*security.SignedResponse, string, error) {
 	var user models.User
 
 	row := db.Records.QueryRow("SELECT id, username, password, role FROM users WHERE username = ?", username)
 	if err := row.Scan(&user.ID, &user.Username, &user.Password, &user.Role); err != nil {
-		return nil, err
+		return nil, "", err
 	}
 
 	if err := row.Err(); err != nil {
-		return nil, err
+		return nil, "", err
 	}
 
 	hashedPw := user.Password
 	if err := security.CompareHashedPassword(password, hashedPw); err != nil {
-		return nil, err
+		return nil, "", err
 	}
 
 	token, err := security.GetSignedJWT(user.Username)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 
-	return &security.SignedResponse{ID: user.ID, Username: username, SignedToken: token}, nil
+	return &security.SignedResponse{ID: user.ID, Username: username}, token, nil
 }

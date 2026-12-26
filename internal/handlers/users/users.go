@@ -81,7 +81,7 @@ func HandleAdd(w http.ResponseWriter, r *http.Request, user models.User) (*api.R
 		return nil, "", fmt.Errorf(ErrRetrieveDatabase+": %w", AddUser, err)
 	}
 
-	response, err := users.Add(db, user)
+	response, token, err := users.Add(db, user)
 	if err != nil {
 		return nil, "", fmt.Errorf(ErrRetrieveUsers+": %w", AddUser, err)
 	}
@@ -96,7 +96,7 @@ func HandleAdd(w http.ResponseWriter, r *http.Request, user models.User) (*api.R
 			Data: data,
 		},
 		Messages: []string{SuccessfulAddUserMessage},
-	}, response.SignedToken, nil
+	}, token, nil
 }
 
 // HandleDeleteByID handles deleting users
@@ -131,7 +131,7 @@ func HandleAuth(w http.ResponseWriter, r *http.Request, username string, passwor
 		return nil, "", fmt.Errorf(ErrRetrieveDatabase+": %w", AuthUser, err)
 	}
 
-	signedRes, err := users.Authenticate(db, username, password)
+	signedRes, token, err := users.Authenticate(db, username, password)
 	if err != nil {
 		return nil, "", fmt.Errorf(ErrRetrieveUsers+": %w", AuthUser, err)
 	}
@@ -146,5 +146,5 @@ func HandleAuth(w http.ResponseWriter, r *http.Request, username string, passwor
 			Data: data,
 		},
 		Messages: []string{SuccessfulAddUserMessage},
-	}, signedRes.SignedToken, nil
+	}, token, nil
 }

@@ -13,9 +13,8 @@ import (
 
 // SignedResponse describes the signed data to return
 type SignedResponse struct {
-	ID          int64  `json:"id"`
-	Username    string `json:"username"`
-	SignedToken string `json:"signedToken"`
+	ID       int64  `json:"id"`
+	Username string `json:"username"`
 }
 
 // CustomClaims defines a custom claims for JWT with expiry

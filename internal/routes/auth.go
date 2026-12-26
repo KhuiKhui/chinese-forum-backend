@@ -29,8 +29,7 @@ func AuthRoutes() func(r chi.Router) {
 			}
 
 			w.Header().Set("Content-Type", "application/json")
-			w.Header().Set("Authorization", "Bearer "+token)
-			w.Header().Set("Access-Control-Expose-Headers", "Authorization")
+			w.Header().Set("Set-Cookie", "signedToken="+token+";HttpOnly;SameSite=Lax")
 			json.NewEncoder(w).Encode(response)
 		})
 
@@ -49,8 +48,7 @@ func AuthRoutes() func(r chi.Router) {
 				w.Write([]byte(err.Error()))
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Header().Set("Authorization", "Bearer "+token)
-			w.Header().Set("Access-Control-Expose-Headers", "Authorization")
+			w.Header().Set("Set-Cookie", "signedToken="+token+";HttpOnly;SameSite=Lax")
 			json.NewEncoder(w).Encode(response)
 		})
 	}
