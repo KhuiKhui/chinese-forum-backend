@@ -74,6 +74,31 @@ func HandleListByUsername(w http.ResponseWriter, r *http.Request, username strin
 	}, nil
 }
 
+// HandleListByUserID handles listing the values and errors of users by user ID
+func HandleListByUserID(w http.ResponseWriter, r *http.Request, userID int64) (*api.Response, error) {
+	db, err := database.GetDB()
+	if err != nil {
+		return nil, fmt.Errorf(ErrRetrieveDatabase+": %w", ListUsers, err)
+	}
+
+	users, err := users.ListByUserID(db, userID)
+	if err != nil {
+		return nil, fmt.Errorf(ErrRetrieveUsers+": %w", ListUsers, err)
+	}
+
+	data, err := json.Marshal(users)
+	if err != nil {
+		return nil, fmt.Errorf(ErrEncodeView+": %w", ListUsers, err)
+	}
+
+	return &api.Response{
+		Payload: api.Payload{
+			Data: data,
+		},
+		Messages: []string{SuccessfulListUsersMessage},
+	}, nil
+}
+
 // HandleAdd handles adding new users
 func HandleAdd(w http.ResponseWriter, r *http.Request, user models.User) (*api.Response, string, error) {
 	db, err := database.GetDB()

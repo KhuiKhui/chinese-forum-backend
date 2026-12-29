@@ -78,6 +78,7 @@ func ContentRoutes() func(r chi.Router) {
 			w.Header().Set("Content-Type", "application/json")
 			json.NewEncoder(w).Encode(response)
 		})
+
 		r.Get("/z/{handle}/{post_id}/comments", func(w http.ResponseWriter, req *http.Request) {
 			postID, err := strconv.ParseInt(chi.URLParam(req, "post_id"), 10, 64)
 			if err != nil {
@@ -111,6 +112,161 @@ func ContentRoutes() func(r chi.Router) {
 			}
 
 			response, err := comments.HandleAdd(w, req, comment)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(response)
+		})
+
+		r.Put("/z/{handle}/{post_id}/comments/upvote", func(w http.ResponseWriter, req *http.Request) {
+			if err := security.VerifyJwt(req); err != nil {
+				fmt.Println(err)
+				return
+			}
+
+			postID, err := strconv.ParseInt(chi.URLParam(req, "post_id"), 10, 64)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+			userID, err := strconv.ParseInt(req.URL.Query().Get("user_id"), 10, 64)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+			commentID, err := strconv.ParseInt(req.URL.Query().Get("comment_id"), 10, 64)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+
+			response, err := comments.HandleUpdateUpvoteCountByID(w, req, userID, commentID, postID)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(response)
+		})
+
+		r.Put("/z/{handle}/{post_id}/comments/downvote", func(w http.ResponseWriter, req *http.Request) {
+			if err := security.VerifyJwt(req); err != nil {
+				fmt.Println(err)
+				return
+			}
+
+			postID, err := strconv.ParseInt(chi.URLParam(req, "post_id"), 10, 64)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+			userID, err := strconv.ParseInt(req.URL.Query().Get("user_id"), 10, 64)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+			commentID, err := strconv.ParseInt(req.URL.Query().Get("comment_id"), 10, 64)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+
+			response, err := comments.HandleUpdateDownvoteCountByID(w, req, userID, commentID, postID)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(response)
+		})
+
+		r.Get("/z/{handle}/{post_id}/comments/fill", func(w http.ResponseWriter, req *http.Request) {
+			if err := security.VerifyJwt(req); err != nil {
+				fmt.Println(err)
+				return
+			}
+
+			postID, err := strconv.ParseInt(chi.URLParam(req, "post_id"), 10, 64)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+			userID, err := strconv.ParseInt(req.URL.Query().Get("user_id"), 10, 64)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+
+			response, err := comments.HandleListReactionsByID(w, req, userID, postID)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(response)
+		})
+
+		r.Delete("/z/{handle}/{post_id}/comments/upvote", func(w http.ResponseWriter, req *http.Request) {
+			if err := security.VerifyJwt(req); err != nil {
+				fmt.Println(err)
+				return
+			}
+
+			postID, err := strconv.ParseInt(chi.URLParam(req, "post_id"), 10, 64)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+			userID, err := strconv.ParseInt(req.URL.Query().Get("user_id"), 10, 64)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+			commentID, err := strconv.ParseInt(req.URL.Query().Get("comment_id"), 10, 64)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+
+			response, err := comments.HandleDeleteUpvoteByID(w, req, userID, commentID, postID)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(response)
+		})
+
+		r.Delete("/z/{handle}/{post_id}/comments/downvote", func(w http.ResponseWriter, req *http.Request) {
+			if err := security.VerifyJwt(req); err != nil {
+				fmt.Println(err)
+				return
+			}
+
+			postID, err := strconv.ParseInt(chi.URLParam(req, "post_id"), 10, 64)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+			userID, err := strconv.ParseInt(req.URL.Query().Get("user_id"), 10, 64)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+			commentID, err := strconv.ParseInt(req.URL.Query().Get("comment_id"), 10, 64)
+			if err != nil {
+				fmt.Println(err)
+				return
+			}
+
+			response, err := comments.HandleDeleteDownvoteByID(w, req, userID, commentID, postID)
 			if err != nil {
 				fmt.Println(err)
 				return

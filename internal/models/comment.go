@@ -14,3 +14,12 @@ type Comment struct {
 	Status        string    `json:"status"`
 	CreatedAt     time.Time `json:"created_at"`
 }
+
+// Reaction defines the fields of a comment reaction
+type Reaction struct {
+	ID        int64  `json:"id"`
+	UserID    int64  `json:"user_id"`
+	CommentID int64  `json:"comment_id"`
+	PostID    int64  `json:"post_id"`
+	Reaction  string `json:"reaction"`
+}

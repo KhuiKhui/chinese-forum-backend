@@ -51,6 +51,21 @@ func ListByUsername(db *database.Database, username string) (models.User, error)
 	return user, nil
 }
 
+// ListByUserID lists out the user based on their ID
+func ListByUserID(db *database.Database, id int64) (models.User, error) {
+	row := db.Records.QueryRow("SELECT id, username, password, role FROM users WHERE id = ?", id)
+	var user models.User
+	if err := row.Scan(&user.ID, &user.Username, &user.Password, &user.Role); err != nil {
+		return user, err
+	}
+
+	if err := row.Err(); err != nil {
+		return user, err
+	}
+
+	return user, nil
+}
+
 // Add creates new users
 func Add(db *database.Database, user models.User) (*security.SignedResponse, string, error) {
 	hashedPw, err := security.GetHashedPassword(user.Password)

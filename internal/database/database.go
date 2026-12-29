@@ -29,6 +29,8 @@ func GetDB() (*Database, error) {
 		return nil, pingErr
 	}
 
+	db.SetMaxOpenConns(2)
+
 	fmt.Println("Connection secured!")
 
 	return &Database{Records: db}, nil

@@ -123,3 +123,126 @@ func HandleDeleteByID(w http.ResponseWriter, r *http.Request, id int64) (*api.Re
 		Messages: []string{SuccessfulAddCommentMessage},
 	}, nil
 }
+
+// HandleListReactionsByID handles getting the reaction from userID and commentID
+func HandleListReactionsByID(w http.ResponseWriter, r *http.Request, userID int64, postID int64) (*api.Response, error) {
+	db, err := database.GetDB()
+	if err != nil {
+		return nil, fmt.Errorf(ErrRetrieveDatabase+": %w", AddComment, err)
+	}
+
+	reactions, err := comments.ListReactionsByID(db, userID, postID)
+	if err != nil {
+		return nil, fmt.Errorf(ErrRetrieveDatabase+": %w", AddComment, err)
+	}
+
+	data, err := json.Marshal(reactions)
+	if err != nil {
+		return nil, fmt.Errorf(ErrRetrieveDatabase+": %w", AddComment, err)
+	}
+
+	return &api.Response{
+		Payload: api.Payload{
+			Data: data,
+		},
+		Messages: []string{SuccessfulAddCommentMessage},
+	}, nil
+}
+
+// HandleUpdateUpvoteCountByID updates the comment's upvote_count
+func HandleUpdateUpvoteCountByID(w http.ResponseWriter, r *http.Request, userID int64, commentID int64, postID int64) (*api.Response, error) {
+	db, err := database.GetDB()
+	if err != nil {
+		return nil, fmt.Errorf(ErrRetrieveDatabase+": %w", AddComment, err)
+	}
+
+	id, err := comments.UpdateUpvoteCountByID(db, userID, commentID, postID)
+	if err != nil {
+		return nil, fmt.Errorf(ErrRetrieveComments+": %w", AddComment, err)
+	}
+
+	data, err := json.Marshal(id)
+	if err != nil {
+		return nil, fmt.Errorf(ErrEncodeView+": %w", AddComment, err)
+	}
+
+	return &api.Response{
+		Payload: api.Payload{
+			Data: data,
+		},
+		Messages: []string{SuccessfulAddCommentMessage},
+	}, nil
+}
+
+// HandleUpdateDownvoteCountByID updates the comment's downvote_count
+func HandleUpdateDownvoteCountByID(w http.ResponseWriter, r *http.Request, userID int64, commentID int64, postID int64) (*api.Response, error) {
+	db, err := database.GetDB()
+	if err != nil {
+		return nil, fmt.Errorf(ErrRetrieveDatabase+": %w", AddComment, err)
+	}
+
+	id, err := comments.UpdateDownvoteCountByID(db, userID, commentID, postID)
+	if err != nil {
+		return nil, fmt.Errorf(ErrRetrieveComments+": %w", AddComment, err)
+	}
+	data, err := json.Marshal(id)
+	if err != nil {
+		return nil, fmt.Errorf(ErrEncodeView+": %w", AddComment, err)
+	}
+
+	return &api.Response{
+		Payload: api.Payload{
+			Data: data,
+		},
+		Messages: []string{SuccessfulAddCommentMessage},
+	}, nil
+}
+
+// HandleDeleteUpvoteByID deletes the comment's upvote
+func HandleDeleteUpvoteByID(w http.ResponseWriter, r *http.Request, userID int64, commentID int64, postID int64) (*api.Response, error) {
+	db, err := database.GetDB()
+	if err != nil {
+		return nil, fmt.Errorf(ErrRetrieveDatabase+": %w", AddComment, err)
+	}
+
+	id, err := comments.DeleteUpvoteByID(db, userID, commentID, postID)
+	if err != nil {
+		return nil, fmt.Errorf(ErrRetrieveComments+": %w", AddComment, err)
+	}
+
+	data, err := json.Marshal(id)
+	if err != nil {
+		return nil, fmt.Errorf(ErrEncodeView+": %w", AddComment, err)
+	}
+
+	return &api.Response{
+		Payload: api.Payload{
+			Data: data,
+		},
+		Messages: []string{SuccessfulAddCommentMessage},
+	}, nil
+}
+
+// HandleDeleteDownvoteByID deletes the comment's downvote
+func HandleDeleteDownvoteByID(w http.ResponseWriter, r *http.Request, userID int64, commentID int64, postID int64) (*api.Response, error) {
+	db, err := database.GetDB()
+	if err != nil {
+		return nil, fmt.Errorf(ErrRetrieveDatabase+": %w", AddComment, err)
+	}
+
+	id, err := comments.DeleteDownvoteByID(db, userID, commentID, postID)
+	if err != nil {
+		return nil, fmt.Errorf(ErrRetrieveComments+": %w", AddComment, err)
+	}
+	data, err := json.Marshal(id)
+	if err != nil {
+		return nil, fmt.Errorf(ErrEncodeView+": %w", AddComment, err)
+	}
+
+	return &api.Response{
+		Payload: api.Payload{
+			Data: data,
+		},
+		Messages: []string{SuccessfulAddCommentMessage},
+	}, nil
+}
