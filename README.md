@@ -1,54 +1,73 @@
-# CVWO Assignment Sample Golang App
+# Hanzi Market
 
-This sample Golang app is provided to help you experiment and practice web development fundamentals.
-It shows how certain functionality can be implemented.
-However, do note that this is **far from a model example**.
-After all, we want to see how you maximise your learning in web development
-and good software development practices.
+Hanzi Market is a web forum for learners of the Chinese language. The forum houses many topics related to language learning, studying tips, Chinese culture, and more. Users will be able to interact through posts and comments, which will have a built-in Hanzi-to-Pinyin converter to ease the reading process for beginners. The app is inspired by Reddit and Stack Exchange, as well as my own struggles in learning the Chinese language.
 
-## Getting Started
+## Features
 
-### Installing Go
+- Topics, posts, and comments fully editable by the user using CRUD methods, provided they have the appropriate authorization.
+- Upvote/downvote system for posts and comments, as well as being able to follow topics.
+- Customizable interface, including but is not limited to: themes, language, simplified/traditional Chinese characters, …
+- Hanzi-to-Pinyin visual tool to help beginners read posts and comments.
 
-Download and install Go by following the instructions [here](https://go.dev/doc/install).
+## Branches
 
-### Running the app
-1. [Fork](https://docs.github.com/en/get-started/quickstart/fork-a-repo#forking-a-repository) this repo.
-2. [Clone](https://docs.github.com/en/get-started/quickstart/fork-a-repo#cloning-your-forked-repository) **your** forked repo.
-3. Open your terminal and navigate to the directory containing your cloned project.
-4. Run `go run cmd/server/main.go` and head over to http://localhost:8000/users to view the response.
+- ```main``` - Main production branch
 
+## Setup
 
-### Navigating the code
-This is the main file structure. Note that this is simply *one of* various paradigms to organise your code, and is just a bare starting point.
+Create ```.env``` and fill it in with the info required in ```.env.example``` (currently, the MariaDB database is hosted locally)
+
+Then run:
+
+```shell
+go run cmd/server/main.go
 ```
-.
-├── cmd
-│   ├── server
-├── internal
-│   ├── api         # Encapsulates types and utilities related to the API
-│   ├── dataacess   # Data Access layer accesses data from the database
-│   ├── database    # Encapsulates the types and utilities related to the database
-│   ├── handlers    # Handler functions to respond to requests
-│   ├── models      # Definitions of objects used in the application
-│   ├── router      # Encapsulates types and utilities related to the router
-│   ├── routes      # Defines routes that are used in the application
-├── README.md
-├── go.mod
-└── go.sum
+
+## Schema
+
+<img width="1268" height="880" alt="Chinese Forum Schema" src="https://github.com/user-attachments/assets/e84c8097-bdd1-44d0-8cfc-9c7cb36b2e1a" />
+
+
+## Navigating the code
+This is the current file structure of the ```main``` branch.
+```
+./
+├── cmd/
+│   ├── server/
+│   │   ├── main.go   
+├── internal/
+│   ├── api/   
+│   ├── config/   
+│   ├── dataaccess/      
+│   ├── database/    
+│   ├── handlers/       
+│   ├── models/       
+│   ├── router/       
+│   ├── routes/       
+├── pkg/        
+│   ├── security/       
+├── go.sum
+└── go.mod
 ```
 
 Main directories/files to note:
-* `cmd` contains the main entry point for the application
-* `internal` holds most of the functional code for your project that is specific to the core logic of your application
-* `README.md` is a form of documentation about the project. It is what you are reading right now.
-* `go.mod` contains important metadata, for example, the dependencies in the project. See [here](https://go.dev/ref/mod) for more information
-* `go.sum` See [here](https://go.dev/ref/mod) for more information
+- `api` contains the standard Payload and Response structs used to send JSON back to the front-end.
+- `config` loads the database settings from environment variables.
+- `dataaccess` contains the functions that run queries the database's tables for data (e.g. Comments, Posts, Topics, ...)
+- `database` sets up the connection to the MariaDB database.
+- `handlers` contains the logic for each request, then calls the functions in `dataaccess` to return a response.
+- `models` contains the struct definitions of the forum's data (e.g. Comments, Posts, Topics, ...)
+- `router` creates the Chi router and applies middleware, such as CORS config.
+- `routes` defines the API endpoints and maps each one to the appropriate handler.
+- `pkg` contains reusable helper functions (e.g. password hashing, JWT creation, JWT verification, ...)
 
-Try changing some source code and see how the app changes.
+## Declaration of AI Use
+Claude was only used for brainstorming ideas and learning the ins-and-outs of Go and other tools. **Otherwise, AI was not used for any of the programming.**
 
-## Next Steps
 
-* This project uses [go-chi](https://github.com/go-chi/chi) as a web framework. Feel free to explore other web frameworks such as [gin-gonic](https://github.com/gin-gonic/gin). Compare their pros and cons and use whatever that best justifies the trade-offs.
-* Read up more on the [MVC framework](https://developer.mozilla.org/en-US/docs/Glossary/MVC) which this code is designed upon.
-* Sometimes, code formatting can get messy and opiniated. Do see how you can incoporate [linters](https://github.com/golangci/golangci-lint) to format your code.
+\
+_Made with love,\
+Khuat Dang Khoi_
+
+
+
