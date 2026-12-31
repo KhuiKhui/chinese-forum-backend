@@ -25,7 +25,7 @@ go run cmd/server/main.go
 
 ## Schema
 
-<img width="1268" height="880" alt="Chinese Forum Schema" src="https://github.com/user-attachments/assets/e84c8097-bdd1-44d0-8cfc-9c7cb36b2e1a" />
+<img width="1268" height="891" alt="Chinese Forum Schema" src="https://github.com/user-attachments/assets/e2cafdbf-0d4f-4f56-8f4c-3333a984b2ca" />
 
 
 ## Navigating the code
